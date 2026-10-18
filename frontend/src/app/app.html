@@ -1,0 +1,7 @@
+<div class="app-layout" [class.no-sidebar]="!authService.isAuthenticated()">
+  <app-sidebar *ngIf="authService.isAuthenticated()"></app-sidebar>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+  <app-toast></app-toast>
+</div>

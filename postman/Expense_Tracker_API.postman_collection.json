@@ -1,0 +1,219 @@
+{
+  "info": {
+    "_postman_id": "c71e8920-a82f-410a-b280-9182379182aa",
+    "name": "SpendWise Pro - Financial Management API v2",
+    "description": "Comprehensive Postman collection for SpendWise Pro with JWT Authentication, Accounts, Budgets, Savings, Transactions, and Dashboard Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@spendwise.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login" }
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Payment Accounts",
+      "item": [
+        {
+          "name": "Get Accounts Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/accounts/summary" }
+          }
+        },
+        {
+          "name": "Get All Accounts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/accounts" }
+          }
+        },
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kotak 811 Savings\",\n  \"type\": \"Bank Account\",\n  \"balance\": 25000.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/accounts" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Transactions (Income & Expense)",
+      "item": [
+        {
+          "name": "Get Transactions (Paged & Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/expenses?page=1&limit=15&type=expense" }
+          }
+        },
+        {
+          "name": "Record Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"income\",\n  \"category_id\": 8,\n  \"account_id\": 1,\n  \"amount\": 12000.00,\n  \"expense_date\": \"2026-10-18\",\n  \"payment_method\": \"UPI\",\n  \"description\": \"Freelance Landing Page\",\n  \"tags\": \"freelance,client\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/expenses" }
+          }
+        },
+        {
+          "name": "Record Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"expense\",\n  \"category_id\": 1,\n  \"account_id\": 2,\n  \"amount\": 380.00,\n  \"expense_date\": \"2026-10-18\",\n  \"payment_method\": \"Cash\",\n  \"description\": \"Dinner with colleagues\",\n  \"tags\": \"food,social\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/expenses" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Budgets",
+      "item": [
+        {
+          "name": "Get Monthly Budgets with Utilization",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/budgets?month=2026-10" }
+          }
+        },
+        {
+          "name": "Set Budget Limit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"amount\": 9000.00,\n  \"month\": \"2026-10\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/budgets" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Savings Goals",
+      "item": [
+        {
+          "name": "Get Goals",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/savings" }
+          }
+        },
+        {
+          "name": "Create Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Emergency Buffer Fund\",\n  \"target_amount\": 100000.00,\n  \"current_amount\": 25000.00,\n  \"target_date\": \"2026-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/savings" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Dashboard Analytics",
+      "item": [
+        {
+          "name": "Get Executive Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/dashboard/summary" }
+          }
+        }
+      ]
+    }
+  ]
+}
