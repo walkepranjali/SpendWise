@@ -11,19 +11,34 @@
   --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* =========================================================
+   Sleek Obsidian Charcoal Dark Theme (Linear / GitHub Style)
+   ========================================================= */
 html.dark {
-  --bg-main: #0b1120;
-  --bg-card: #1e293b;
-  --border-color: #334155;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --bg-main: #0d1117;
+  --bg-card: #161b22;
+  --border-color: #30363d;
+  --text-main: #f0f6fc;
+  --text-muted: #8b949e;
 }
 
 html.dark body {
-  background-color: var(--bg-main);
-  color: var(--text-main);
+  background-color: #0d1117;
+  color: #f0f6fc;
 }
 
+html.dark .dashboard-page,
+html.dark .expense-list-page,
+html.dark .accounts-page,
+html.dark .budgets-page,
+html.dark .savings-page,
+html.dark .category-page {
+  background-color: #0d1117;
+}
+
+/* Cards & Surfaces */
 html.dark .metric-card,
 html.dark .content-card,
 html.dark .filter-card,
@@ -35,11 +50,13 @@ html.dark .goal-card,
 html.dark .category-card,
 html.dark .modal-dialog,
 html.dark .confirm-dialog {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
-  color: #f8fafc !important;
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45) !important;
+  color: #f0f6fc !important;
 }
 
+/* Typography & Titles */
 html.dark .page-title,
 html.dark .metric-value,
 html.dark .card-title,
@@ -47,42 +64,121 @@ html.dark .account-name,
 html.dark .overall-title,
 html.dark .goal-name,
 html.dark .modal-title,
-html.dark .text-dark {
-  color: #f8fafc !important;
+html.dark .text-dark,
+html.dark .category-name {
+  color: #f0f6fc !important;
 }
 
+html.dark .page-subtitle,
+html.dark .card-subtitle,
+html.dark .modal-subtitle,
+html.dark .metric-footer,
+html.dark .label,
+html.dark .m-label,
+html.dark .text-muted,
+html.dark .balance-label {
+  color: #8b949e !important;
+}
+
+/* Forms & Inputs */
 html.dark .form-control {
-  background-color: #0f172a !important;
-  border-color: #334155 !important;
-  color: #f8fafc !important;
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+  color: #f0f6fc !important;
 }
 
+html.dark .form-control:focus {
+  border-color: #58a6ff !important;
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2) !important;
+}
+
+html.dark label {
+  color: #c9d1d9 !important;
+}
+
+/* Tables & Rows */
 html.dark .data-table th,
 html.dark .table-header,
 html.dark .pagination-footer,
-html.dark .category-metrics,
-html.dark .acc-summary-row {
-  background-color: #0f172a !important;
-  border-color: #334155 !important;
-  color: #94a3b8 !important;
+html.dark .acc-summary-row,
+html.dark .category-metrics {
+  background-color: #12171f !important;
+  border-color: #21262d !important;
+  color: #8b949e !important;
 }
 
 html.dark .data-table td {
-  border-color: #334155 !important;
+  border-color: #21262d !important;
 }
 
 html.dark .data-table tbody tr:hover {
-  background-color: #172554 !important;
+  background-color: #1c2128 !important;
 }
 
+/* UI Elements & Controls */
 html.dark .btn-secondary,
 html.dark .btn-action,
-html.dark .tab-btn {
-  background-color: #0f172a !important;
-  border-color: #334155 !important;
-  color: #cbd5e1 !important;
+html.dark .tab-btn,
+html.dark .page-btn,
+html.dark .btn-outline {
+  background-color: #21262d !important;
+  border-color: #30363d !important;
+  color: #c9d1d9 !important;
 }
 
+html.dark .btn-secondary:hover:not(:disabled),
+html.dark .btn-action:hover,
+html.dark .tab-btn:hover,
+html.dark .page-btn:hover:not(:disabled) {
+  background-color: #30363d !important;
+  color: #ffffff !important;
+}
+
+html.dark .tab-btn.active {
+  background-color: #6366f1 !important;
+  border-color: #6366f1 !important;
+  color: #ffffff !important;
+}
+
+html.dark .metric-icon {
+  background-color: #21262d !important;
+  color: #c9d1d9 !important;
+}
+
+html.dark .type-toggle-group {
+  background-color: #0d1117 !important;
+  border: 1px solid #30363d !important;
+}
+
+html.dark .no-overall-card {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+}
+
+html.dark .progress-bar-bg {
+  background-color: #21262d !important;
+}
+
+html.dark .payment-method-tag,
+html.dark .acc-badge,
+html.dark .status-badge {
+  background-color: #21262d !important;
+  color: #8b949e !important;
+}
+
+html.dark .status-badge.in-use {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #34d399 !important;
+}
+
+html.dark .modal-footer,
+html.dark .modal-header,
+html.dark .card-actions,
+html.dark .goal-footer {
+  border-color: #21262d !important;
+}
+
+/* Universal box-sizing & Typography */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -115,6 +211,14 @@ html, body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #30363d;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
 }
 
 button, input, select, textarea {
