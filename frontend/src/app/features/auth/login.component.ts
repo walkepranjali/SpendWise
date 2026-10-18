@@ -23,12 +23,6 @@ import { NotificationService } from '../../core/services/notification.service';
           <p class="auth-subtitle">Sign in to your financial management dashboard</p>
         </div>
 
-        <div class="demo-pill">
-          <span>Demo Credentials:</span>
-          <code>admin&#64;spendwise.com</code> / <code>Password123!</code>
-          <button type="button" class="btn-fill" (click)="fillDemoCredentials()">Auto Fill</button>
-        </div>
-
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
           <div class="form-group">
             <label for="email">Email Address</label>
@@ -91,7 +85,7 @@ import { NotificationService } from '../../core/services/notification.service';
     }
     .auth-header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
     .brand-badge {
       width: 48px;
@@ -116,37 +110,6 @@ import { NotificationService } from '../../core/services/notification.service';
       font-size: 13.5px;
       color: #64748b;
       margin: 0;
-    }
-    .demo-pill {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #334155;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-    .demo-pill code {
-      background: #ffffff;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-      color: #4f46e5;
-    }
-    .btn-fill {
-      background: #4f46e5;
-      color: #ffffff;
-      border: none;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
     }
     .auth-form {
       display: flex;
@@ -243,16 +206,9 @@ export class LoginComponent {
   submitting = false;
 
   loginForm: FormGroup = this.fb.group({
-    email: ['admin@spendwise.com', [Validators.required, Validators.email]],
-    password: ['Password123!', [Validators.required]]
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]]
   });
-
-  fillDemoCredentials(): void {
-    this.loginForm.setValue({
-      email: 'admin@spendwise.com',
-      password: 'Password123!'
-    });
-  }
 
   isFieldInvalid(field: string): boolean {
     const ctrl = this.loginForm.get(field);
