@@ -44,9 +44,9 @@ app.use('/api/v1', apiRoutes);
 // Root route
 app.get('/', (req, res) => {
   res.status(200).json({
-    message: 'Welcome to Expense Tracker API',
+    message: 'Welcome to SpendWise API',
     documentation: '/api/v1/health',
-    version: '1.0.0'
+    version: '2.0.0'
   });
 });
 
@@ -57,7 +57,7 @@ app.use(errorHandler);
 // Start server
 app.listen(PORT, () => {
   console.log(`=============================================`);
-  console.log(`  Expense Tracker Backend running`);
+  console.log(`  SpendWise Backend running`);
   console.log(`  Port: ${PORT}`);
   console.log(`  Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`  API Base: http://localhost:${PORT}/api/v1`);

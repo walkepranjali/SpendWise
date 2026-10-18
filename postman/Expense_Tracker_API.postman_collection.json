@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "c71e8920-a82f-410a-b280-9182379182aa",
-    "name": "SpendWise Pro - Financial Management API v2",
-    "description": "Comprehensive Postman collection for SpendWise Pro with JWT Authentication, Accounts, Budgets, Savings, Transactions, and Dashboard Analytics.",
+    "name": "SpendWise - Personal Finance API",
+    "description": "Comprehensive Postman collection for SpendWise with JWT Authentication, Accounts, Budgets, Savings, Transactions, and Dashboard Analytics.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

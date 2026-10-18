@@ -1,4 +1,4 @@
-# SpendWise Pro — Financial Management & Analytics Platform
+# SpendWise — Personal Finance & Expense Tracker
 
 [![Node.js](https://img.shields.io/badge/Node.js-v24.19.0-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express.js-v4.21.2-000000?logo=express&logoColor=white)](https://expressjs.com/)

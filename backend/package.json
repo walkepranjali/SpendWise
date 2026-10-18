@@ -1,7 +1,7 @@
 {
-  "name": "expense-tracker-backend",
+  "name": "spendwise-backend",
   "version": "1.0.0",
-  "description": "Production-grade REST API for Expense Tracker",
+  "description": "Production-grade REST API for SpendWise - Personal Finance & Expense Tracker",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,7 +9,9 @@
     "test": "echo \"No test specified\" && exit 0"
   },
   "keywords": [
+    "spendwise",
     "expense-tracker",
+    "personal-finance",
     "express",
     "mysql",
     "rest-api"

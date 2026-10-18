@@ -19,7 +19,7 @@ import { ThemeService } from '../../core/services/theme.service';
         </div>
         <div class="brand-info">
           <h2>SpendWise</h2>
-          <span>Pro Financial Suite</span>
+          <span>Personal Finance</span>
         </div>
       </div>
 
