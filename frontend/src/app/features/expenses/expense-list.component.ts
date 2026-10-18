@@ -1,6 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ExpenseService } from '../../core/services/expense.service';
 import { CategoryService } from '../../core/services/category.service';
 import { AccountService } from '../../core/services/account.service';
@@ -58,8 +60,8 @@ import { ExpenseFormComponent } from './expense-form.component';
             <label>Search Description & Tags</label>
             <input 
               type="text" 
-              [(ngModel)]="searchQuery" 
-              (ngModelChange)="onFilterChange()" 
+              [ngModel]="searchQuery" 
+              (ngModelChange)="onSearchInput($event)" 
               placeholder="Search keywords, notes, tags..." 
               class="form-control"
             />
@@ -294,7 +296,7 @@ import { ExpenseFormComponent } from './expense-form.component';
     .confirm-actions { display: flex; justify-content: center; gap: 12px; }
   `]
 })
-export class ExpenseListComponent implements OnInit {
+export class ExpenseListComponent implements OnInit, OnDestroy {
   expenseService = inject(ExpenseService);
   categoryService = inject(CategoryService);
   accountService = inject(AccountService);
@@ -313,10 +315,34 @@ export class ExpenseListComponent implements OnInit {
   expenseToDelete: Expense | null = null;
   deleting = false;
 
+  private searchSubject = new Subject<string>();
+  private searchSubscription?: Subscription;
+
   ngOnInit(): void {
     this.categoryService.loadCategories().subscribe();
     this.accountService.loadAccounts().subscribe();
+
+    this.searchSubscription = this.searchSubject.pipe(
+      debounceTime(350),
+      distinctUntilChanged()
+    ).subscribe(query => {
+      this.searchQuery = query;
+      this.currentPage = 1;
+      this.loadExpenses();
+    });
+
     this.loadExpenses();
+  }
+
+  ngOnDestroy(): void {
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+    this.searchSubject.complete();
+  }
+
+  onSearchInput(value: string): void {
+    this.searchSubject.next(value);
   }
 
   loadExpenses(): void {

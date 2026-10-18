@@ -5,7 +5,7 @@ class DashboardService {
    * Calculate all financial statistics, metrics, charts, and summaries for a specific user
    */
   async getDashboardSummary(userId) {
-    // 1. Current Month Metrics
+    // 1. Define SQL Queries
     const currentMonthQuery = `
       SELECT 
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense_month,
@@ -17,9 +17,7 @@ class DashboardService {
         AND YEAR(expense_date) = YEAR(CURDATE())
         AND MONTH(expense_date) = MONTH(CURDATE())
     `;
-    const [[monthResult]] = await db.query(currentMonthQuery, [userId]);
 
-    // 2. Previous Month Metrics (for Month-over-Month comparison)
     const prevMonthQuery = `
       SELECT 
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense_prev,
@@ -29,9 +27,7 @@ class DashboardService {
         AND expense_date >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH)
         AND expense_date < DATE_FORMAT(CURDATE(), '%Y-%m-01')
     `;
-    const [[prevMonthResult]] = await db.query(prevMonthQuery, [userId]);
 
-    // 3. Today's Totals
     const todayQuery = `
       SELECT 
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense_today,
@@ -40,27 +36,7 @@ class DashboardService {
       FROM expenses
       WHERE user_id = ? AND expense_date = CURDATE()
     `;
-    const [[todayResult]] = await db.query(todayQuery, [userId]);
 
-    // 4. Daily Average Spending in current month
-    const [[{ current_day }]] = await db.query('SELECT DAYOFMONTH(CURDATE()) AS current_day');
-    const totalExpenseMonth = parseFloat(monthResult.total_expense_month) || 0;
-    const totalIncomeMonth = parseFloat(monthResult.total_income_month) || 0;
-    const netMonth = totalIncomeMonth - totalExpenseMonth;
-
-    const avgDailySpending = current_day > 0 ? (totalExpenseMonth / current_day) : 0;
-
-    // Month-over-Month calculation
-    const prevExpenseMonth = parseFloat(prevMonthResult.total_expense_prev) || 0;
-    let momExpenseChange = 0;
-    if (prevExpenseMonth > 0) {
-      momExpenseChange = Number((((totalExpenseMonth - prevExpenseMonth) / prevExpenseMonth) * 100).toFixed(1));
-    }
-
-    // Savings Rate: (Net / Income) * 100
-    const savingsRate = totalIncomeMonth > 0 ? Number(((netMonth / totalIncomeMonth) * 100).toFixed(1)) : 0;
-
-    // 5. Overall All-time Outflow / Inflow
     const overallQuery = `
       SELECT 
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS all_time_expense,
@@ -69,9 +45,7 @@ class DashboardService {
       FROM expenses
       WHERE user_id = ?
     `;
-    const [[overallResult]] = await db.query(overallQuery, [userId]);
 
-    // 6. Category-wise Expense Spending
     const categoryExpenseQuery = `
       SELECT 
         c.id AS category_id,
@@ -85,15 +59,7 @@ class DashboardService {
       GROUP BY c.id, c.name, c.color
       ORDER BY total_amount DESC
     `;
-    const [categoryExpenses] = await db.query(categoryExpenseQuery, [userId, userId]);
-    const allTimeExpenseVal = parseFloat(overallResult.all_time_expense) || 1;
-    const categoryBreakdown = categoryExpenses.map(cat => ({
-      ...cat,
-      total_amount: parseFloat(cat.total_amount),
-      percentage: allTimeExpenseVal > 0 ? Number(((parseFloat(cat.total_amount) / allTimeExpenseVal) * 100).toFixed(1)) : 0
-    }));
 
-    // 7. Last 6 Months Cash Flow Trend (Income vs Expense)
     const trendQuery = `
       SELECT 
         DATE_FORMAT(expense_date, '%b %Y') AS month_label,
@@ -106,9 +72,7 @@ class DashboardService {
       GROUP BY month_key, month_label
       ORDER BY month_key ASC
     `;
-    const [monthlyTrend] = await db.query(trendQuery, [userId]);
 
-    // 8. Accounts Liquid Assets & Liabilities
     const accountsQuery = `
       SELECT 
         id, name, type, CAST(balance AS DECIMAL(12, 2)) AS balance
@@ -116,17 +80,7 @@ class DashboardService {
       WHERE user_id = ?
       ORDER BY balance DESC
     `;
-    const [accounts] = await db.query(accountsQuery, [userId]);
-    let totalAssets = 0;
-    let totalLiabilities = 0;
-    accounts.forEach(acc => {
-      const b = parseFloat(acc.balance);
-      if (acc.type === 'Credit Card' && b < 0) totalLiabilities += Math.abs(b);
-      else if (b >= 0) totalAssets += b;
-      else totalLiabilities += Math.abs(b);
-    });
 
-    // 9. Recent 6 Transactions
     const recentQuery = `
       SELECT 
         e.id,
@@ -148,7 +102,64 @@ class DashboardService {
       ORDER BY e.expense_date DESC, e.id DESC
       LIMIT 6
     `;
-    const [recentTransactions] = await db.query(recentQuery, [userId]);
+
+    // 2. Execute all independent aggregation and data queries in parallel
+    const [
+      [[monthResult]],
+      [[prevMonthResult]],
+      [[todayResult]],
+      [[{ current_day }]],
+      [[overallResult]],
+      [categoryExpenses],
+      [monthlyTrend],
+      [accounts],
+      [recentTransactions]
+    ] = await Promise.all([
+      db.query(currentMonthQuery, [userId]),
+      db.query(prevMonthQuery, [userId]),
+      db.query(todayQuery, [userId]),
+      db.query('SELECT DAYOFMONTH(CURDATE()) AS current_day'),
+      db.query(overallQuery, [userId]),
+      db.query(categoryExpenseQuery, [userId, userId]),
+      db.query(trendQuery, [userId]),
+      db.query(accountsQuery, [userId]),
+      db.query(recentQuery, [userId])
+    ]);
+
+    // 3. Compute derived metrics
+    const totalExpenseMonth = parseFloat(monthResult.total_expense_month) || 0;
+    const totalIncomeMonth = parseFloat(monthResult.total_income_month) || 0;
+    const netMonth = totalIncomeMonth - totalExpenseMonth;
+
+    const avgDailySpending = current_day > 0 ? (totalExpenseMonth / current_day) : 0;
+
+    // Month-over-Month calculation
+    const prevExpenseMonth = parseFloat(prevMonthResult.total_expense_prev) || 0;
+    let momExpenseChange = 0;
+    if (prevExpenseMonth > 0) {
+      momExpenseChange = Number((((totalExpenseMonth - prevExpenseMonth) / prevExpenseMonth) * 100).toFixed(1));
+    }
+
+    // Savings Rate: (Net / Income) * 100
+    const savingsRate = totalIncomeMonth > 0 ? Number(((netMonth / totalIncomeMonth) * 100).toFixed(1)) : 0;
+
+    // Category percentage calculation
+    const allTimeExpenseVal = parseFloat(overallResult.all_time_expense) || 1;
+    const categoryBreakdown = categoryExpenses.map(cat => ({
+      ...cat,
+      total_amount: parseFloat(cat.total_amount),
+      percentage: allTimeExpenseVal > 0 ? Number(((parseFloat(cat.total_amount) / allTimeExpenseVal) * 100).toFixed(1)) : 0
+    }));
+
+    // Account assets and liabilities
+    let totalAssets = 0;
+    let totalLiabilities = 0;
+    accounts.forEach(acc => {
+      const b = parseFloat(acc.balance);
+      if (acc.type === 'Credit Card' && b < 0) totalLiabilities += Math.abs(b);
+      else if (b >= 0) totalAssets += b;
+      else totalLiabilities += Math.abs(b);
+    });
 
     return {
       metrics: {

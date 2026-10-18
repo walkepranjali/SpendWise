@@ -64,20 +64,6 @@ class ExpenseService {
       params.push(parseFloat(max_amount));
     }
 
-    // 1. Compute summary and total count for this filtered view
-    const countQuery = `
-      SELECT 
-        COUNT(e.id) AS total_count,
-        COALESCE(SUM(CASE WHEN e.type = 'expense' THEN e.amount ELSE 0 END), 0) AS total_expense,
-        COALESCE(SUM(CASE WHEN e.type = 'income' THEN e.amount ELSE 0 END), 0) AS total_income
-      FROM expenses e
-      ${whereClause}
-    `;
-    const [[countResult]] = await db.query(countQuery, params);
-    const totalItems = parseInt(countResult.total_count, 10) || 0;
-    const totalExpense = parseFloat(countResult.total_expense) || 0;
-    const totalIncome = parseFloat(countResult.total_income) || 0;
-
     // Sorting
     const allowedSortColumns = ['expense_date', 'amount', 'created_at', 'description', 'type'];
     const safeSortBy = allowedSortColumns.includes(sort_by) ? `e.${sort_by}` : 'e.expense_date';
@@ -89,7 +75,18 @@ class ExpenseService {
     const parsedPage = isExport ? 1 : Math.max(1, parseInt(page, 10) || 1);
     const offset = (parsedPage - 1) * parsedLimit;
 
-    let dataQuery = `
+    // 1. Query for summary and total count for this filtered view
+    const countQuery = `
+      SELECT 
+        COUNT(e.id) AS total_count,
+        COALESCE(SUM(CASE WHEN e.type = 'expense' THEN e.amount ELSE 0 END), 0) AS total_expense,
+        COALESCE(SUM(CASE WHEN e.type = 'income' THEN e.amount ELSE 0 END), 0) AS total_income
+      FROM expenses e
+      ${whereClause}
+    `;
+
+    // 2. Query for paginated data
+    const dataQuery = `
       SELECT 
         e.id,
         e.user_id,
@@ -118,7 +115,16 @@ class ExpenseService {
     `;
 
     const dataParams = [...params, parsedLimit, offset];
-    const [rows] = await db.query(dataQuery, dataParams);
+
+    // Execute count and paginated data queries concurrently
+    const [[[countResult]], [rows]] = await Promise.all([
+      db.query(countQuery, params),
+      db.query(dataQuery, dataParams)
+    ]);
+
+    const totalItems = parseInt(countResult.total_count, 10) || 0;
+    const totalExpense = parseFloat(countResult.total_expense) || 0;
+    const totalIncome = parseFloat(countResult.total_income) || 0;
 
     return {
       transactions: rows,

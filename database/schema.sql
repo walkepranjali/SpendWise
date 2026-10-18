@@ -91,6 +91,9 @@ CREATE TABLE `expenses` (
   INDEX `idx_expense_category` (`category_id`),
   INDEX `idx_expense_account` (`account_id`),
   INDEX `idx_expense_type` (`type`),
+  INDEX `idx_user_type_date` (`user_id`, `type`, `expense_date`),
+  INDEX `idx_user_category` (`user_id`, `category_id`),
+  INDEX `idx_user_account` (`user_id`, `account_id`),
   CONSTRAINT `fk_expense_user`
     FOREIGN KEY (`user_id`)
     REFERENCES `users` (`id`)
