@@ -31,11 +31,16 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  const isProduction = process.env.NODE_ENV === 'production';
+  const message = (isProduction && statusCode >= 500)
+    ? 'Internal Server Error'
+    : (err.message || 'Internal Server Error');
+
   res.status(statusCode).json({
     success: false,
-    message: err.message || 'Internal Server Error',
+    message,
     errors: err.errors || null,
-    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    stack: !isProduction ? err.stack : undefined
   });
 }
 

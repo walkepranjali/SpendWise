@@ -14,8 +14,8 @@ function validateRegister(req, res, next) {
     errors.push('A valid email address is required.');
   }
 
-  if (!password || typeof password !== 'string' || password.length < 6) {
-    errors.push('Password must be at least 6 characters long.');
+  if (!password || typeof password !== 'string' || password.length < 8) {
+    errors.push('Password must be at least 8 characters long.');
   }
 
   if (errors.length > 0) {
@@ -205,6 +205,46 @@ function validateSavingsGoal(req, res, next) {
   next();
 }
 
+function validateRecurring(req, res, next) {
+  const { category_id, amount, frequency, next_date, description } = req.body;
+  const errors = [];
+
+  const parsedCategoryId = parseInt(category_id, 10);
+  if (!category_id || isNaN(parsedCategoryId) || parsedCategoryId <= 0 || !Number.isInteger(Number(category_id))) {
+    errors.push('Category ID is required and must be a positive integer.');
+  }
+
+  const parsedAmount = parseFloat(amount);
+  if (amount === undefined || amount === null || isNaN(parsedAmount) || parsedAmount <= 0) {
+    errors.push('Amount must be a positive number greater than 0.');
+  }
+
+  const allowedFrequencies = ['daily', 'weekly', 'monthly', 'yearly'];
+  if (frequency !== undefined && frequency !== null && !allowedFrequencies.includes(frequency)) {
+    errors.push(`Frequency must be one of: ${allowedFrequencies.join(', ')}.`);
+  }
+
+  if (!next_date || !/^\d{4}-\d{2}-\d{2}$/.test(next_date)) {
+    errors.push('Next date is required and must be in YYYY-MM-DD format.');
+  }
+
+  if (!description || typeof description !== 'string' || description.trim().length === 0) {
+    errors.push('Description is required and must not be empty.');
+  } else if (description.trim().length > 255) {
+    errors.push('Description cannot exceed 255 characters.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Validation failed',
+      errors
+    });
+  }
+
+  next();
+}
+
 module.exports = {
   validateRegister,
   validateLogin,
@@ -212,5 +252,6 @@ module.exports = {
   validateExpense,
   validateAccount,
   validateBudget,
-  validateSavingsGoal
+  validateSavingsGoal,
+  validateRecurring
 };

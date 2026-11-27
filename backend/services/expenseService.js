@@ -71,7 +71,7 @@ class ExpenseService {
 
     // Pagination
     const isExport = limit === 'all' || limit === -1 || limit === '-1';
-    const parsedLimit = isExport ? 10000 : (parseInt(limit, 10) || 20);
+    const parsedLimit = isExport ? 10000 : Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
     const parsedPage = isExport ? 1 : Math.max(1, parseInt(page, 10) || 1);
     const offset = (parsedPage - 1) * parsedLimit;
 

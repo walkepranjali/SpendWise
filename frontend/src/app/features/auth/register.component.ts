@@ -55,7 +55,7 @@ import { NotificationService } from '../../core/services/notification.service';
           </div>
 
           <div class="form-group">
-            <label for="password">Password (min 6 characters)</label>
+            <label for="password">Password (min 8 characters)</label>
             <input 
               id="password" 
               type="password" 
@@ -65,7 +65,7 @@ import { NotificationService } from '../../core/services/notification.service';
               [class.is-invalid]="isFieldInvalid('password')"
             />
             <div *ngIf="isFieldInvalid('password')" class="invalid-feedback">
-              Password must be at least 6 characters long.
+              Password must be at least 8 characters long.
             </div>
           </div>
 
@@ -223,7 +223,7 @@ export class RegisterComponent {
   registerForm: FormGroup = this.fb.group({
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
   isFieldInvalid(field: string): boolean {
@@ -246,7 +246,8 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.submitting = false;
-        this.notification.error(err.error?.message || 'Registration failed.');
+        const errorMessage = err.error?.errors?.[0] || err.error?.message || 'Registration failed.';
+        this.notification.error(errorMessage);
       }
     });
   }

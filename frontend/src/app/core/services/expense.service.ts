@@ -3,13 +3,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Expense, ExpensePayload, ExpenseFilters, PaginationMetadata } from '../models/expense.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ExpenseService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api/v1/expenses';
+  private apiUrl = `${environment.apiUrl}/expenses`;
 
   expenses = signal<Expense[]>([]);
   pagination = signal<PaginationMetadata | null>(null);

@@ -14,7 +14,7 @@ class AuthService {
     };
     return jwt.sign(
       payload,
-      process.env.JWT_SECRET || 'supersecret_spendwise_jwt_key_2026_portfolio_prod_grade_98127391',
+      process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
   }
@@ -147,6 +147,108 @@ class AuthService {
       throw error;
     }
     return rows[0];
+  }
+
+  /**
+   * Update User Profile (Name, Currency, optional Password change)
+   */
+  async updateProfile(userId, { name, currency, currentPassword, newPassword } = {}) {
+    const [rows] = await db.query(
+      'SELECT id, name, email, password_hash, currency FROM users WHERE id = ?',
+      [userId]
+    );
+
+    if (rows.length === 0) {
+      const error = new Error('User not found.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const userRecord = rows[0];
+    const updates = [];
+    const params = [];
+
+    // 1. Update Name
+    let updatedName = userRecord.name;
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length === 0) {
+        const error = new Error('Name cannot be empty.');
+        error.statusCode = 400;
+        throw error;
+      }
+      if (name.trim().length > 100) {
+        const error = new Error('Name cannot exceed 100 characters.');
+        error.statusCode = 400;
+        throw error;
+      }
+      updatedName = name.trim();
+      updates.push('name = ?');
+      params.push(updatedName);
+    }
+
+    // 2. Update Currency
+    let updatedCurrency = userRecord.currency;
+    if (currency !== undefined) {
+      if (typeof currency !== 'string' || currency.trim().length === 0) {
+        const error = new Error('Currency cannot be empty.');
+        error.statusCode = 400;
+        throw error;
+      }
+      if (currency.trim().length > 10) {
+        const error = new Error('Currency cannot exceed 10 characters.');
+        error.statusCode = 400;
+        throw error;
+      }
+      updatedCurrency = currency.trim().toUpperCase();
+      updates.push('currency = ?');
+      params.push(updatedCurrency);
+    }
+
+    // 3. Update Password (if requested)
+    if (newPassword !== undefined && newPassword !== null && newPassword !== '') {
+      if (typeof newPassword !== 'string' || newPassword.length < 8) {
+        const error = new Error('New password must be at least 8 characters long.');
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (!currentPassword || typeof currentPassword !== 'string' || currentPassword.length === 0) {
+        const error = new Error('Current password is required to change your password.');
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const isCurrentValid = await bcrypt.compare(currentPassword, userRecord.password_hash);
+      if (!isCurrentValid) {
+        const error = new Error('Current password is incorrect.');
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const saltRounds = 10;
+      const newHash = await bcrypt.hash(newPassword, saltRounds);
+      updates.push('password_hash = ?');
+      params.push(newHash);
+    } else if (currentPassword) {
+      const error = new Error('New password is required when current password is provided.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (updates.length > 0) {
+      params.push(userId);
+      await db.query(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, params);
+    }
+
+    const updatedUser = {
+      id: userRecord.id,
+      name: updatedName,
+      email: userRecord.email,
+      currency: updatedCurrency
+    };
+
+    const token = this.generateToken(updatedUser);
+    return { user: updatedUser, token };
   }
 }
 

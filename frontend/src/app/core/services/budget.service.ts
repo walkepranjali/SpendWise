@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { BudgetSummary, HistoricalBudget } from '../models/budget.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BudgetService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api/v1/budgets';
+  private apiUrl = `${environment.apiUrl}/budgets`;
 
   summary = signal<BudgetSummary | null>(null);
   history = signal<HistoricalBudget[]>([]);

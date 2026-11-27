@@ -8,5 +8,6 @@ const { authenticateToken } = require('../middleware/authMiddleware');
 router.post('/register', authLimiter, validateRegister, (req, res, next) => authController.register(req, res, next));
 router.post('/login', authLimiter, validateLogin, (req, res, next) => authController.login(req, res, next));
 router.get('/me', authenticateToken, (req, res, next) => authController.getProfile(req, res, next));
+router.put('/profile', authenticateToken, (req, res, next) => authController.updateProfile(req, res, next));
 
 module.exports = router;

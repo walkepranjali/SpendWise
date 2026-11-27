@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { SavingsGoal, SavingsGoalPayload } from '../models/savings.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SavingsService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api/v1/savings';
+  private apiUrl = `${environment.apiUrl}/savings`;
 
   goals = signal<SavingsGoal[]>([]);
   loading = signal<boolean>(false);

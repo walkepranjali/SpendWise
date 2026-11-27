@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Account, AccountPayload, AccountSummary } from '../models/account.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api/v1/accounts';
+  private apiUrl = `${environment.apiUrl}/accounts`;
 
   accounts = signal<Account[]>([]);
   summary = signal<AccountSummary | null>(null);

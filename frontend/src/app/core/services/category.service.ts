@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Category, CategoryPayload } from '../models/category.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CategoryService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5000/api/v1/categories';
+  private apiUrl = `${environment.apiUrl}/categories`;
 
   // Signals
   categories = signal<Category[]>([]);

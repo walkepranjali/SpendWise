@@ -14,7 +14,7 @@ function authenticateToken(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecret_spendwise_jwt_key_2026_portfolio_prod_grade_98127391');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = {
       id: decoded.id,
       email: decoded.email,

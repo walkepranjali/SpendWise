@@ -1,24 +1,38 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const compression = require('compression');
 const dotenv = require('dotenv');
 
 dotenv.config();
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('FATAL ERROR: JWT_SECRET environment variable is missing or shorter than 32 characters.');
+  process.exit(1);
+}
 
 const apiRoutes = require('./routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:4200';
 
 // Enable Gzip/Deflate Response Compression
 app.use(compression());
 
+// Security Headers Middleware
+app.use(helmet());
+
 // Enable CORS
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [CORS_ORIGIN]
+  : [CORS_ORIGIN, 'http://localhost:4200', 'http://127.0.0.1:4200'];
+
 app.use(cors({
-  origin: [CORS_ORIGIN, 'http://localhost:4200', 'http://127.0.0.1:4200'],
+  origin: allowedOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));

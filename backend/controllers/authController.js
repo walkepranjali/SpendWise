@@ -40,6 +40,25 @@ class AuthController {
       next(error);
     }
   }
+
+  async updateProfile(req, res, next) {
+    try {
+      const { name, currency, currentPassword, newPassword } = req.body;
+      const result = await authService.updateProfile(req.user.id, {
+        name,
+        currency,
+        currentPassword,
+        newPassword
+      });
+      res.status(200).json({
+        success: true,
+        message: 'Profile updated successfully.',
+        data: result
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = new AuthController();

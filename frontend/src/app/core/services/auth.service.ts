@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { User, LoginCredentials, RegisterCredentials, AuthResponse } from '../models/auth.model';
 import { ApiResponse } from '../models/dashboard.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,7 @@ import { ApiResponse } from '../models/dashboard.model';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private apiUrl = 'http://localhost:5000/api/v1/auth';
+  private apiUrl = `${environment.apiUrl}/auth`;
 
   currentUser = signal<User | null>(this.getStoredUser());
   token = signal<string | null>(this.getStoredToken());
@@ -46,6 +47,21 @@ export class AuthService {
       tap(res => {
         if (res.success && res.data) {
           this.setSession(res.data.token, res.data.user);
+        }
+      })
+    );
+  }
+
+  updateProfile(payload: { name?: string; currency?: string; currentPassword?: string; newPassword?: string }): Observable<ApiResponse<{ user: User; token: string }>> {
+    return this.http.put<ApiResponse<{ user: User; token: string }>>(`${this.apiUrl}/profile`, payload).pipe(
+      tap(res => {
+        if (res.success && res.data?.user) {
+          if (res.data.token) {
+            this.setSession(res.data.token, res.data.user);
+          } else {
+            localStorage.setItem('spendwise_user', JSON.stringify(res.data.user));
+            this.currentUser.set(res.data.user);
+          }
         }
       })
     );
